@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Geolin Group – Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Poppins', sans-serif;
+  background: #0b423c;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  width: 500px; height: 500px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(78,204,163,0.10) 0%, transparent 70%);
+  top: -150px; right: -150px;
+  pointer-events: none;
+}
+body::after {
+  content: '';
+  position: fixed;
+  width: 350px; height: 350px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(78,204,163,0.07) 0%, transparent 70%);
+  bottom: -100px; left: -100px;
+  pointer-events: none;
+}
+
+.card {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.10);
+  border-radius: 20px;
+  padding: 36px 28px;
+  width: 100%;
+  max-width: 360px;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 24px 60px rgba(0,0,0,0.4);
+  animation: fadeUp 0.45s cubic-bezier(0.22,1,0.36,1) both;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.logo-wrap { text-align: center; margin-bottom: 22px; }
+.logo-wrap img {
+  width: 120px; max-width: 75%;
+  filter: drop-shadow(0 4px 14px rgba(0,0,0,0.35));
+}
+
+.title {
+  text-align: center; font-size: 19px;
+  font-weight: 700; color: #fff; margin-bottom: 3px;
+}
+.subtitle {
+  text-align: center; font-size: 12px;
+  color: rgba(255,255,255,0.45); margin-bottom: 26px;
+}
+
+.field { margin-bottom: 13px; }
+.field label {
+  display: block; font-size: 11px; font-weight: 600;
+  color: rgba(255,255,255,0.45); margin-bottom: 6px;
+  letter-spacing: 0.8px; text-transform: uppercase;
+}
+.field input {
+  width: 100%; padding: 13px 14px;
+  border-radius: 12px; border: 1px solid rgba(255,255,255,0.12);
+  background: rgba(255,255,255,0.07); color: #fff;
+  font-family: 'Poppins', sans-serif; font-size: 14px; outline: none;
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+}
+.field input::placeholder { color: rgba(255,255,255,0.2); }
+.field input:focus {
+  border-color: #4ecca3;
+  background: rgba(78,204,163,0.07);
+  box-shadow: 0 0 0 3px rgba(78,204,163,0.15);
+}
+
+.pass-wrap { position: relative; }
+.pass-wrap input { padding-right: 44px; }
+.eye-btn {
+  position: absolute; right: 12px; top: 50%;
+  transform: translateY(-50%);
+  background: none; border: none;
+  color: rgba(255,255,255,0.35);
+  cursor: pointer; font-size: 16px;
+  padding: 4px; transition: color 0.2s;
+}
+.eye-btn:hover { color: #4ecca3; }
+
+.error-box {
+  background: rgba(255,100,100,0.10);
+  border: 1px solid rgba(255,100,100,0.28);
+  border-radius: 10px; padding: 10px 14px;
+  font-size: 12px; color: #ff8080;
+  margin-bottom: 12px; display: none;
+  animation: shake 0.4s ease;
+}
+.error-box.show { display: block; }
+
+@keyframes shake {
+  0%,100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+
+.login-btn {
+  width: 100%; padding: 14px; margin-top: 6px;
+  border-radius: 12px; border: none;
+  font-size: 15px; font-weight: 600;
+  font-family: 'Poppins', sans-serif; color: #fff;
+  background: linear-gradient(135deg, #4ecca3, #2aaa80);
+  cursor: pointer;
+  box-shadow: 0 6px 0 #1a7a5e, 0 12px 24px rgba(42,170,128,0.28);
+  transition: all 0.15s ease; letter-spacing: 0.3px;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.login-btn:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 #1a7a5e, 0 4px 10px rgba(42,170,128,0.2);
+}
+.login-btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+.spinner {
+  width: 15px; height: 15px;
+  border: 2px solid rgba(255,255,255,0.35);
+  border-top-color: #fff; border-radius: 50%;
+  animation: spin 0.65s linear infinite; display: none;
+}
+.spinner.show { display: block; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.lockout-box {
+  text-align: center; color: #ff8080;
+  font-size: 13px; margin-top: 12px; display: none;
+}
+.lockout-box.show { display: block; }
+.lockout-timer {
+  font-size: 26px; font-weight: 700;
+  display: block; margin-top: 4px; color: #ff6060;
+}
+
+.divider { height: 1px; background: rgba(255,255,255,0.07); margin: 22px 0 14px; }
+.footer-txt { text-align: center; font-size: 11px; color: rgba(255,255,255,0.2); }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="logo-wrap">
+    <img src="https://raw.githubusercontent.com/danaa8284-eng/dashboard-ai/refs/heads/main/LOGO_GEOLIN.png" alt="Geolin">
+  </div>
+  <div class="title">Selamat Datang</div>
+  <div class="subtitle">Masuk untuk menggunakan Geolin Tools</div>
+
+  <div class="error-box" id="errorBox"></div>
+
+  <div class="field">
+    <label>Username</label>
+    <input type="text" id="username" placeholder="Masukkan username" autocomplete="username" autofocus>
+  </div>
+
+  <div class="field">
+    <label>Password</label>
+    <div class="pass-wrap">
+      <input type="password" id="password" placeholder="Masukkan password"
+        autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+      <button class="eye-btn" onclick="togglePass()">👁️</button>
+    </div>
+  </div>
+
+  <div class="lockout-box" id="lockoutBox">
+    🔒 Terlalu banyak percobaan gagal<br>
+    Tunggu <span class="lockout-timer" id="lockTimer">--</span> detik
+  </div>
+
+  <button class="login-btn" id="loginBtn" onclick="doLogin()">
+    <span class="spinner" id="spinner"></span>
+    <span id="btnText">Masuk</span>
+  </button>
+
+  <div class="divider"></div>
+  <div class="footer-txt">© 2026 Geolin Group · Internal Use Only</div>
+</div>
+
+<script>
+const API       = '/api';
+const TOKEN_KEY = 'geolin_token';
+const LOCK_KEY  = 'geolin_lockout';
+const ATT_KEY   = 'geolin_attempts';
+const MAX_ATT   = 5;
+const LOCK_DUR  = 5 * 60 * 1000;
+let lockInterval = null;
+
+async function checkSession() {
+  const token = localStorage.getItem(TOKEN_KEY);
+  if (!token) return;
+  try {
+    const res = await fetch(`${API}/check`, {
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+    if (res.ok) window.location.replace('/followup-tools/');
+    else localStorage.removeItem(TOKEN_KEY);
+  } catch {}
+}
+
+function checkLockout() {
+  const until = parseInt(localStorage.getItem(LOCK_KEY) || '0');
+  if (Date.now() < until) { startLockoutUI(until); return true; }
+  return false;
+}
+
+function startLockoutUI(until) {
+  const btn    = document.getElementById('loginBtn');
+  const box    = document.getElementById('lockoutBox');
+  const timer  = document.getElementById('lockTimer');
+  const inputs = document.querySelectorAll('input');
+
+  btn.disabled = true;
+  inputs.forEach(i => i.disabled = true);
+  box.classList.add('show');
+
+  function tick() {
+    const left = Math.ceil((until - Date.now()) / 1000);
+    if (left <= 0) {
+      clearInterval(lockInterval);
+      localStorage.removeItem(LOCK_KEY);
+      localStorage.setItem(ATT_KEY, '0');
+      btn.disabled = false;
+      inputs.forEach(i => i.disabled = false);
+      box.classList.remove('show');
+      return;
+    }
+    timer.textContent = left;
+  }
+  tick();
+  lockInterval = setInterval(tick, 1000);
+}
+
+async function doLogin() {
+  if (checkLockout()) return;
+
+  const username = document.getElementById('username').value.trim();
+  const password = document.getElementById('password').value;
+  const btn      = document.getElementById('loginBtn');
+  const spinner  = document.getElementById('spinner');
+  const btnText  = document.getElementById('btnText');
+  const errorBox = document.getElementById('errorBox');
+
+  if (!username || !password) {
+    showError('⚠️ Username dan password tidak boleh kosong!');
+    return;
+  }
+
+  btn.disabled = true;
+  spinner.classList.add('show');
+  btnText.textContent = 'Memverifikasi...';
+  errorBox.classList.remove('show');
+
+  try {
+    const res  = await fetch(`${API}/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password })
+    });
+    const data = await res.json();
+
+    if (res.ok) {
+      localStorage.setItem(TOKEN_KEY, data.token);
+      localStorage.setItem(ATT_KEY, '0');
+      localStorage.removeItem(LOCK_KEY);
+      spinner.classList.remove('show');
+      btnText.textContent = '✅ Berhasil...';
+      setTimeout(() => window.location.replace('/followup-tools/'), 600);
+    } else {
+      let attempts = parseInt(localStorage.getItem(ATT_KEY) || '0') + 1;
+      localStorage.setItem(ATT_KEY, attempts);
+      if (attempts >= MAX_ATT) {
+        const until = Date.now() + LOCK_DUR;
+        localStorage.setItem(LOCK_KEY, until);
+        showError('🔒 Akun dikunci 5 menit karena terlalu banyak percobaan!');
+        startLockoutUI(until);
+      } else {
+        showError(`❌ ${data.error} (${attempts}/${MAX_ATT})`);
+        btn.disabled = false;
+      }
+      document.getElementById('password').value = '';
+    }
+  } catch {
+    showError('❌ Tidak bisa terhubung ke server, coba lagi.');
+    btn.disabled = false;
+  }
+
+  spinner.classList.remove('show');
+  if (!btn.disabled) btnText.textContent = 'Masuk';
+}
+
+function showError(msg) {
+  const box = document.getElementById('errorBox');
+  box.textContent = msg;
+  box.classList.remove('show');
+  void box.offsetWidth;
+  box.classList.add('show');
+  document.getElementById('spinner').classList.remove('show');
+  document.getElementById('btnText').textContent = 'Masuk';
+}
+
+function togglePass() {
+  const inp = document.getElementById('password');
+  const btn = document.querySelector('.eye-btn');
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+  btn.textContent = inp.type === 'password' ? '👁️' : '🙈';
+}
+
+checkSession();
+checkLockout();
+</script>
+</body>
+</html>
